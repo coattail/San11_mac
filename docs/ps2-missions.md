@@ -11,6 +11,21 @@
 | Windows 游戏资料夹 | 准备已安装的《三国志11 威力加强版》繁体中文版。可把自己在 Windows 上安装好的**整个游戏资料夹**复制到 Mac，例如通过移动硬盘。打开正确的一层时，能同时看到 `san11pk.exe` 和 `Media`。 |
 | PS2 游戏资料 | 准备从自己日版加强版光盘（`SLPM-66701`，`1.01`）备份的 `.iso`，或从该光盘提取的 `S11PKRES.BIN`。两种文件选其中一种即可。 |
 
+### 从 ZIP 解压 Windows 游戏资料夹
+
+如果已备份完整的 Windows 游戏资料夹，例如自己的 `San11PK-Windows.zip`，可以把 ZIP 复制到 Mac，再按下面的步骤准备导入。GitHub Releases 提供 Mac 安装包，Windows 游戏 ZIP 由玩家自备。
+
+1. 在 Finder 中双击 ZIP，等待解压。若资料夹里又套了一层，打开到能同时看到 `san11pk.exe` 和 `Media` 的那一级。
+2. 在这一层确认 `Media` 中有游戏资源，例如 `san11pkres.bin`。如果压缩包里只有 Windows 安装程序，先在 Windows 上完成安装，再复制安装后的游戏资料夹到 Mac。
+3. 记住解压目录的位置。安装器要求选择 PC 游戏资料夹时，选中下例中的 `San11PK` 这一层。可以在选择窗口按 ⇧⌘G，粘贴该资料夹的路径并按回车直接定位。
+
+```text
+San11PK/
+├── san11pk.exe
+└── Media/
+    └── san11pkres.bin
+```
+
 光荣特库摩的 Steam 商店页提供繁中 Windows 版。项目已验证的是 README 中列出的文件版本，Steam 当前版本的导入兼容性尚未验证。已有游戏文件的玩家可按下面的方法核对版本。[Steam 官方商店页](https://store.steampowered.com/app/628070/?l=schinese) · [项目支持的文件校验值](../README.md#适用系统和游戏版本)
 
 如果不确定 PC 版本，在「终端」输入 `shasum -a 256 `（末尾留一个空格），把 Windows 游戏资料夹里的 `san11pk.exe` 拖到终端窗口，再按回车。输出的第一段是校验值，和 README 中的 `san11pk.exe` 一项比对。导入八关时还会检查 `Media` 里的原始讯息及教学文件。PS2 的校验值对应光盘里的 `S11PKRES.BIN`，选择 ISO 时导入器会自行提取并校验。
@@ -54,7 +69,8 @@ shasum -a 256 -c San11-Mac-1.2.2-arm64.dmg.sha256
 | 遇到的问题 | 怎么处理 |
 | --- | --- |
 | 「遊戲教學」里找不到「更多任務」 | 若首次选择了「只匯入 PC 版」，先退出游戏，按住 Option（⌥）打开 App，保持按住到导入向导出现，再依次选 PC 资料夹和 PS2 文件。 |
-| PC 版提示版本不符 | 确认选中的是包含 `san11pk.exe` 和完整 `Media` 的那一层，再核对 README 中列出的三个 PC 文件。换过剧本或讯息文件的安装目录，应使用手头未修改的原始资料重新导入。 |
+| 安装器打不开 ZIP，或提示找不到 `san11pk.exe` | 在 Finder 解压 ZIP，再选中直接包含 `san11pk.exe` 和 `Media` 的资料夹。如果解压出多层目录，以这两个项目所在的层级为准。 |
+| PC 版提示版本不符 | 核对 README 中列出的三个 PC 文件。换过剧本或讯息文件的安装目录，应使用手头未修改的原始资料重新导入。 |
 | PS2 版提示版本不符 | 确认是日版威力加强版 `SLPM-66701`（`1.01`），并选中 `.iso` 或 `S11PKRES.BIN`。若备份放在压缩包里，先解压再选文件。 |
 | 显示「遊戲未能啟動」或出现 Wine 错误窗口 | 打开启动器菜单里的「開啟遊戲日誌」，查看 `game.log` 最后一次启动。提交问题时可附上 Mac 芯片型号、macOS 版本和该段错误日志。[提交问题](https://github.com/coattail/San11_mac/issues/new) |
 | 想备份或迁移存档 | 退出游戏前，可用启动器菜单「開啟存檔資料夾」定位。关闭游戏后备份该目录。也可在 Finder 使用「前往文件夹」（⇧⌘G）打开 `~/Library/Application Support/San11Mac/Saves/Koei/San11 Tc/SaveData`。 |
