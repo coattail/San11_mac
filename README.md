@@ -2,8 +2,8 @@
 
 在 Apple 芯片 Mac 上运行 Windows 繁体中文版《三国志11 威力加强版》。游戏保留 PC 版鼠标操作，拖动窗口边缘或角落即可按 4:3 比例缩放。拥有日版 PS2 加强版的玩家还可以在本机导入八个专属任务。
 
+- [手把手教程 · 从下载到进入 PS2 八关](docs/ps2-missions.md)
 - [下载 macOS 安装包](https://github.com/coattail/San11_mac/releases/latest)
-- [从零安装并游玩 PS2 八关](docs/ps2-missions.md)
 
 ## 适用系统和游戏版本
 
