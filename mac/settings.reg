@@ -1,0 +1,46 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Wine]
+"Version"="winxp"
+[HKEY_CURRENT_USER\Software\Wine\Mac Driver]
+"RetinaMode"="N"
+"EnableAppNap"="N"
+[HKEY_CURRENT_USER\Software\Koei\San11PK Tc\San11Option]
+"WindowMode"=dword:00000001
+[HKEY_CURRENT_USER\Software\Koei\San11 Tc\San11Option]
+"WindowMode"=dword:00000001
+[HKEY_CURRENT_USER\Control Panel\International]
+"Locale"="00000404"
+"LocaleName"="zh-TW"
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Nls\CodePage]
+"ACP"="950"
+"OEMCP"="950"
+
+[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\Fonts]
+"Arial Unicode MS (TrueType)"="Arial Unicode.ttf"
+[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes]
+"MS Shell Dlg"="Arial Unicode MS"
+"MS Shell Dlg 2"="Arial Unicode MS"
+"Tahoma"="Arial Unicode MS"
+"MS Sans Serif"="Arial Unicode MS"
+"MingLiU"="Arial Unicode MS"
+"PMingLiU"="Arial Unicode MS"
+"新細明體"="Arial Unicode MS"
+"細明體"="Arial Unicode MS"
+"SimSun"="Arial Unicode MS"
+
+[HKEY_CURRENT_USER\Software\Wine\Mac Driver]
+"RetinaMode"="Y"
+"EnableAppNap"="N"
+"OpenGLSurfaceMode"="opaque"
+
+[HKEY_CURRENT_USER\Software\Wine\DirectSound]
+"HelBuflen"="16384"
+
+[HKEY_CURRENT_USER\Software\Koei\San11PK Tc\San11Option]
+"EnableMovie"=dword:00000000
+"AlwaysActive"=dword:00000001
+
+[HKEY_CURRENT_USER\Software\Koei\San11PK Tc\San11Option]
+"GraphicsQuality"=dword:00000000
+"ScreenEffect"=dword:00000000
