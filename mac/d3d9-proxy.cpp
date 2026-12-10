@@ -6,9 +6,46 @@
 #include "battle-probe.h"
 #endif
 using PresentFn = HRESULT (WINAPI*)(IDirect3DDevice9*,const RECT*,const RECT*,HWND,const RGNDATA*);
+using ResetFn = HRESULT (WINAPI*)(IDirect3DDevice9*, D3DPRESENT_PARAMETERS*);
 static PresentFn originalPresent;
+static ResetFn originalReset;
 static LARGE_INTEGER frequency, lastFrame, reportStart;
 static unsigned reportFrames;
+
+static void syncBackBuffer(IDirect3DDevice9* device, HWND window, UINT width, UINT height) {
+ IDirect3DSurface9* buffer = nullptr;
+ if (SUCCEEDED(device->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &buffer))) {
+  D3DSURFACE_DESC desc;
+  if (SUCCEEDED(buffer->GetDesc(&desc))) {
+   width = desc.Width;
+   height = desc.Height;
+  }
+  buffer->Release();
+ }
+ UpdateGameWindowResolution(window, width, height);
+}
+
+static void useWindowedMode(D3DPRESENT_PARAMETERS& parameters) {
+ parameters.Windowed = TRUE;
+ parameters.FullScreen_RefreshRateInHz = 0;
+}
+
+static HRESULT WINAPI resetGameDevice(IDirect3DDevice9* device, D3DPRESENT_PARAMETERS* parameters) {
+ if (!parameters) return originalReset(device, parameters);
+ const UINT width = parameters->BackBufferWidth;
+ const UINT height = parameters->BackBufferHeight;
+ const HWND window = parameters->hDeviceWindow;
+ useWindowedMode(*parameters);
+ const HRESULT result = originalReset(device, parameters);
+ if (SUCCEEDED(result)) syncBackBuffer(device, window, width, height);
+ else CancelGameWindowResolutionChange();
+ if (FILE* log = std::fopen("display-adapter.log", "a")) {
+  std::fprintf(log, "Reset requested %u x %u hr=%08lx\n", width, height, result);
+  std::fclose(log);
+ }
+ return result;
+}
+
 static HRESULT WINAPI pacedPresent(IDirect3DDevice9* device,const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty) {
  LARGE_INTEGER now; QueryPerformanceCounter(&now);
 #ifndef SAN11_METAL
@@ -33,13 +70,20 @@ static HRESULT WINAPI pacedPresent(IDirect3DDevice9* device,const RECT* src,cons
  }
  return result;
 }
-static void enableFramePacing(IDirect3DDevice9* device) {
- void** table=*(void***)device; DWORD protect;
- if(table[17]==(void*)pacedPresent) return;
- if(!VirtualProtect(table+17,sizeof(void*),PAGE_READWRITE,&protect)) return;
- originalPresent=(PresentFn)table[17]; QueryPerformanceFrequency(&frequency);
- InterlockedExchangePointer((void*volatile*)(table+17),(void*)pacedPresent);
- DWORD ignored;VirtualProtect(table+17,sizeof(void*),protect,&ignored);
+static void enableDeviceHooks(IDirect3DDevice9* device) {
+ constexpr unsigned resetSlot = 16, presentSlot = 17;
+ constexpr SIZE_T hookBytes = 2 * sizeof(void*);
+ auto** table = *reinterpret_cast<void***>(device);
+ if (table[presentSlot] == reinterpret_cast<void*>(pacedPresent)) return;
+ DWORD protection;
+ if (!VirtualProtect(table + resetSlot, hookBytes, PAGE_READWRITE, &protection)) return;
+ originalReset = reinterpret_cast<ResetFn>(table[resetSlot]);
+ originalPresent = reinterpret_cast<PresentFn>(table[presentSlot]);
+ QueryPerformanceFrequency(&frequency);
+ InterlockedExchangePointer(table + resetSlot, reinterpret_cast<void*>(resetGameDevice));
+ InterlockedExchangePointer(table + presentSlot, reinterpret_cast<void*>(pacedPresent));
+ DWORD ignored;
+ VirtualProtect(table + resetSlot, hookBytes, protection, &ignored);
 }
 
 class Adapter final : public IDirect3D9 {
@@ -63,14 +107,14 @@ public:
  HRESULT WINAPI GetDeviceCaps(UINT a,D3DDEVTYPE t,D3DCAPS9*p){return real->GetDeviceCaps(a,t,p);}
  HMONITOR WINAPI GetAdapterMonitor(UINT a){return real->GetAdapterMonitor(a);}
  HRESULT WINAPI CreateDevice(UINT a,D3DDEVTYPE t,HWND w,DWORD f,D3DPRESENT_PARAMETERS*p,IDirect3DDevice9**d){
-  p->Windowed=TRUE;p->FullScreen_RefreshRateInHz=0;
+  useWindowedMode(*p);
   HRESULT hr=real->CreateDevice(a,t,w,f,p,d);
   if(SUCCEEDED(hr) && d && *d) {
 #ifdef SAN11_BENCHMARK
    battle_probe::battleWindow = p->hDeviceWindow ? p->hDeviceWindow : w;
 #endif
-   EnableGameWindowResize(p->hDeviceWindow ? p->hDeviceWindow : w, p->BackBufferWidth, p->BackBufferHeight);
-   enableFramePacing(*d);
+   syncBackBuffer(*d, p->hDeviceWindow ? p->hDeviceWindow : w, p->BackBufferWidth, p->BackBufferHeight);
+   enableDeviceHooks(*d);
   }
   FILE*log=fopen("display-adapter.log","a");if(log){fprintf(log,"CreateDevice %u x %u flags=%lx hr=%lx\n",p->BackBufferWidth,p->BackBufferHeight,f,hr);fclose(log);}return hr;
  }

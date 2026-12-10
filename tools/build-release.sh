@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUTPUT="$(cd "${1:?provide an existing output directory}" && pwd)"
 PYTHON="${PYTHON:-python3}"
 MINGW_COMPILER="${MINGW_COMPILER:-i686-w64-mingw32-clang++}"
-VERSION=1.2.2
+VERSION=1.2.3
 ARCHIVE_SHA=b161147e6e01605fc6245657f7b8875d249e3a03c0676191186a72c6a51a5fe9
 ARCHIVE_URL=https://github.com/athei/mach9/releases/download/v0.7.0/wine-v0.7.0-macos-arm64.tar.xz
 
@@ -54,7 +54,7 @@ resources = contents / "Resources"
     "CFBundleExecutable": "San11Mac",
     "CFBundlePackageType": "APPL",
     "CFBundleShortVersionString": version,
-    "CFBundleVersion": "5",
+    "CFBundleVersion": "6",
     "LSMinimumSystemVersion": "27.0",
     "LSApplicationCategoryType": "public.app-category.games",
     "NSHighResolutionCapable": True,
@@ -79,12 +79,13 @@ else:
     raise SystemExit("Set PYTHON_LICENSE to the Python installation's license file.")
 PY
 
-cp "$ROOT/README.md" "$volume/安裝說明.md"
+sed "s|](docs/ps2-missions.md)|](https://github.com/coattail/San11_mac/blob/v$VERSION/docs/ps2-missions.md)|" \
+ "$ROOT/README.md" > "$volume/安裝說明.md"
 ln -s /Applications "$volume/Applications"
 /usr/bin/codesign --force --sign - "$app"
 /usr/bin/codesign --verify --deep --strict "$app"
 "$resources/Importer/san11-import" --help >/dev/null
-artifact="$OUTPUT/San11-Mac-1.2.2-arm64.dmg"
+artifact="$OUTPUT/San11-Mac-$VERSION-arm64.dmg"
 /usr/bin/hdiutil create -fs HFS+ -format UDZO -volname "三國志11 Mac" -srcfolder "$volume" "$artifact"
 (cd "$OUTPUT"; /usr/bin/shasum -a 256 "${artifact##*/}" > "${artifact##*/}.sha256")
 printf '%s\n' "$app" "$artifact"
