@@ -2,7 +2,8 @@
 
 在 Apple 芯片 Mac 上运行 Windows 繁体中文版《三国志11 威力加强版》。游戏保留 PC 版鼠标操作，拖动窗口边缘或角落即可按 4:3 比例缩放。拥有日版 PS2 加强版的玩家还可以在本机导入八个专属任务。
 
-[下载 macOS 安装包](https://github.com/coattail/San11_mac/releases/latest)
+- [下载 macOS 安装包](https://github.com/coattail/San11_mac/releases/latest)
+- [从零安装并游玩 PS2 八关](docs/ps2-missions.md)
 
 ## 适用系统和游戏版本
 
@@ -14,6 +15,8 @@
 | 可用磁盘空间 | 建议至少预留 5 GB，供运行环境、游戏副本和导入时的临时文件使用 |
 
 公开安装包提供启动器、Metal 运行环境和本地导入工具。游戏程序、素材、PS2 镜像和存档均由玩家自备。导入和运行在本机进行。玩家需按所持原版的许可使用相关文件。
+
+光荣特库摩目前在 Steam 提供支持繁体中文的 Windows 版。仓库已验证的是下表对应的文件版本，Steam 当前版本的导入兼容性尚未验证。请先对照校验值确认手头的 Windows 版。[光荣特库摩 Steam 商店页](https://store.steampowered.com/app/628070/?l=schinese)
 
 本工具目前按下面的版本校验。地区不同、更新版和其他渠道的游戏即使名称相同，文件也可能有差异，尚未验证这些版本。
 
